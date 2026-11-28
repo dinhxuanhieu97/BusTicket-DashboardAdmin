@@ -24,6 +24,17 @@ const setProofs = (page: Page, proofsPending: number) =>
 /** Giả lập quay lại tab: Dashboard làm mới chuông ngay (ngoài chu kỳ 30 giây). */
 const refreshBell = (page: Page) =>
   page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+/**
+ * Chờ chuông tải xong lịch sử thông báo lần đầu và lưu mốc "đã đọc" trên máy (F85).
+ * Số trên chuông đúng ngay từ bộ đếm, trước khi lịch sử về; đổi dữ liệu giả lúc đó thì
+ * lần tải đầu nhận cả thông báo mới và coi nó là đã đọc.
+ */
+const bellSettled = (page: Page) =>
+  expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem("pnticket_proof_notice_read")),
+    )
+    .not.toBeNull();
 
 test("the bell lists transfer proofs first and opens the ticket in place (QS01)", async ({
   page,
@@ -98,6 +109,7 @@ test("a read transfer-proof notice stays in the bell after the booking is confir
   const bell = page.getByRole("button", { name: /^Thông báo/ });
   // Lần đầu trên máy này: thông báo đã có coi như đã đọc; còn 5 đối soát + 1 hoàn + 1 sắp đóng bán.
   await expect(bell).toHaveAccessibleName("Thông báo: 7 việc mới cần chú ý");
+  await bellSettled(page);
 
   await setNotices(
     page,
