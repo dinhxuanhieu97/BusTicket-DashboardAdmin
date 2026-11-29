@@ -12,7 +12,11 @@ import {
   X,
 } from "lucide-react";
 import { Modal } from "../modal";
-import type { BoardingResult, CancelResult } from "@/lib/passenger-ops";
+import {
+  cancelMessage,
+  type BoardingResult,
+  type CancelResult,
+} from "@/lib/passenger-ops";
 import { vnDateTime, vnd } from "@/lib/live-contracts";
 import { paymentStatusLabels } from "@/lib/trip-assistants";
 import {
@@ -444,11 +448,7 @@ export function TripPassengersSection({
             setCancelling(null);
             setMessage({
               tone: "success",
-              text: r.alreadyCancelled
-                ? `Đơn ${r.booking.code} đã được hủy trước đó.`
-                : r.refund
-                  ? `Đã hủy đơn ${r.booking.code}. Tạo khoản cần hoàn ${vnd(r.refund.amount)} cho kế toán.`
-                  : `Đã hủy đơn ${r.booking.code}, chỗ đã được nhả.`,
+              text: cancelMessage(r),
             });
             reload();
           }}

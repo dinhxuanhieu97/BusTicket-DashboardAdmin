@@ -95,6 +95,13 @@ export function RefundsPanel({ canManage }: { canManage: boolean }) {
       )}
       {data && data.refunds.length > 0 && (
         <>
+          {data.total !== undefined && data.total > data.refunds.length && (
+            <Notice tone="warning">
+              Đang hiện {data.refunds.length} trong {data.total} khoản (mới
+              nhất, khoản chờ hoàn trước). Xử lý bớt khoản đã xong để thấy phần
+              còn lại.
+            </Notice>
+          )}
           {open.length > 0 && (
             <p className="text-sm">
               <b>{open.length}</b> khoản chờ hoàn · tổng{" "}

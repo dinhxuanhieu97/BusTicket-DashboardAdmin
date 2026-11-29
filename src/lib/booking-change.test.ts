@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
   bookingChangeInput,
   buildChangeBody,
+  missingReason,
   parseMoney,
   touchesMoney,
 } from "./booking-change";
@@ -104,5 +105,23 @@ test("confirmWithoutDeposit is sent on its own and needs payment.manage", () => 
   assert.equal(
     buildChangeBody({ ...base, confirmWithoutDeposit: false }),
     null,
+  );
+});
+
+test("missingReason asks for a reason only where the API requires one (F84)", () => {
+  const seat = { fromTripId: TRIP, notifyCustomer: false };
+  assert.equal(missingReason(seat, { refundAmount: 0 }), false);
+  assert.equal(missingReason(seat, { refundAmount: 50_000 }), true);
+  assert.equal(missingReason({ ...seat, totalAmount: 400_000 }, null), true);
+  assert.equal(
+    missingReason({ ...seat, totalAmount: 400_000, reason: " ok " }, null),
+    true,
+  );
+  assert.equal(
+    missingReason(
+      { ...seat, confirmWithoutDeposit: true, reason: "Khách quen" },
+      null,
+    ),
+    false,
   );
 });

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { vnd } from "./live-contracts";
 import { issueSchema } from "./staff-booking";
 
 /**
@@ -40,6 +41,8 @@ export const refundSchema = z.object({
 export type Refund = z.infer<typeof refundSchema>;
 export const refundsSchema = z.object({
   refunds: z.array(refundSchema).max(200),
+  /** Tổng số khoản khớp bộ lọc; danh sách chỉ trả tối đa 200 dòng. API cũ không có. */
+  total: z.number().int().min(0).optional(),
 });
 export const cancelResultSchema = z.object({
   booking: z.object({
@@ -48,9 +51,24 @@ export const cancelResultSchema = z.object({
     paidAmount: z.number().int(),
   }),
   refund: refundSchema.nullable(),
+  /** Khoản điều chỉnh (đổi chỗ/tiền) còn mở của đơn, phải hoàn riêng. API cũ không có. */
+  otherRefunds: z.array(refundSchema).default([]),
   alreadyCancelled: z.boolean(),
 });
 export type CancelResult = z.infer<typeof cancelResultSchema>;
+
+/** Thông báo sau khi hủy đơn; nêu cả khoản điều chỉnh còn mở để kế toán không bỏ sót (F84). */
+export function cancelMessage(r: CancelResult): string {
+  const others = r.otherRefunds.filter((x) => x.status === "OPEN");
+  const extra = others.length
+    ? ` Đơn còn ${others.length} khoản điều chỉnh chưa hoàn, tổng ${vnd(others.reduce((n, x) => n + x.amount, 0))}.`
+    : "";
+  if (r.alreadyCancelled)
+    return `Đơn ${r.booking.code} đã được hủy trước đó.${extra}`;
+  if (r.refund)
+    return `Đã hủy đơn ${r.booking.code}. Tạo khoản cần hoàn ${vnd(r.refund.amount)} cho kế toán.${extra}`;
+  return `Đã hủy đơn ${r.booking.code}, chỗ đã được nhả.${extra}`;
+}
 export const resolveRefundInput = z
   .object({
     status: z.enum(["REFUNDED", "WAIVED"]),

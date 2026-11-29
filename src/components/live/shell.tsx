@@ -226,6 +226,16 @@ export function LiveShell({
       setNoticeStored(null);
     }
   }, []);
+  // Nhiều tab Dashboard: tab khác đánh dấu đã đọc thì tab này nhận theo, không ghi đè bằng bản cũ của mình (F84).
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === NOTICE_READ_KEY)
+        setNoticeStored(parseNoticeRead(e.newValue));
+      else if (e.key === ATTENTION_SEEN_KEY) setSeen(parseSeen(e.newValue));
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
   const saveNoticeRead = (next: string[]) => {
     setNoticeStored(next);
     try {

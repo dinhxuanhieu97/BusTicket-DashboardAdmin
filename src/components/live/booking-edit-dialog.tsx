@@ -13,7 +13,12 @@ import {
   localPhone,
   type AdminPassengerBooking,
 } from "@/lib/trip-passengers";
-import { changeLabels, type BookingChangeResult } from "@/lib/booking-change";
+import {
+  changeLabels,
+  missingReason,
+  parseMoney,
+  type BookingChangeResult,
+} from "@/lib/booking-change";
 import { useJson } from "./assigned-trips";
 import {
   BookingChangeSection,
@@ -115,7 +120,8 @@ export function BookingEditDialog({
     const remove = showBoard
       ? [...boardBase].filter((c) => !checked.has(c))
       : [];
-    const payValue = Number(amount.replace(/[.,\s]/g, ""));
+    // Cùng cách đọc với ô tiền ở phần đổi chỗ: "1,4" là sai, không hiểu thành 14.
+    const payValue = parseMoney(amount) ?? NaN;
     const wantsPay = showPay && amount.trim() !== "";
 
     if (infoBody.contactName === "")
@@ -131,6 +137,10 @@ export function BookingEditDialog({
     if (staged && !staged.preview)
       return setError(
         "Phần đổi chỗ/chuyến chưa xem trước xong (đang tính hoặc có lỗi ở trên).",
+      );
+    if (staged && missingReason(staged.body, staged.preview))
+      return setError(
+        "Ghi lý do (ít nhất 3 ký tự) khi chỉnh tiền, xác nhận không cọc hoặc có khoản cần hoàn.",
       );
     if (
       !staged &&

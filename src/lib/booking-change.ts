@@ -86,6 +86,21 @@ export interface ChangeSeat {
   infantCount: number;
 }
 
+/**
+ * Thiếu lý do mà API sẽ đòi (≥ 3 ký tự): chỉnh tiền tay, xác nhận không cọc, hoặc xem trước có khoản cần hoàn.
+ * Kiểm trước ở máy để không phải chờ máy chủ báo lỗi.
+ */
+export function missingReason(
+  body: BookingChangeInput,
+  preview: Pick<BookingChangeResult, "refundAmount"> | null,
+): boolean {
+  const needs =
+    touchesMoney(body) ||
+    body.confirmWithoutDeposit === true ||
+    (preview?.refundAmount ?? 0) > 0;
+  return needs && (body.reason?.trim().length ?? 0) < 3;
+}
+
 /** "1.400.000", "1,400,000đ", "700000" → số; trống → undefined; không đọc được → NaN. */
 export function parseMoney(raw: string): number | undefined {
   const s = raw.trim().replace(/\s|đ|₫/gi, "");
