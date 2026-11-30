@@ -52,8 +52,15 @@ test("logging out in one tab sends the other tab to the login page", async ({
   const seen = await messages();
   expect(seen).toHaveLength(1);
   for (const m of seen) {
+    // Chỉ ba khóa, mỗi khóa đúng kiểu: không có chỗ cho token hay SĐT. Không dò chuỗi trên cả tin nhắn,
+    // vì `id` là UUID ngẫu nhiên và có lúc chứa "0900" (F86).
     expect(Object.keys(m as object).sort()).toEqual(["at", "id", "type"]);
-    expect(JSON.stringify(m)).not.toMatch(/token|test-owner|0900/i);
+    expect(m).toEqual({
+      type: "logout",
+      at: expect.any(Number),
+      // UUID, hoặc chuỗi số khi trình duyệt không có crypto.randomUUID.
+      id: expect.stringMatching(/^[0-9a-f-]+$/),
+    });
   }
 });
 
