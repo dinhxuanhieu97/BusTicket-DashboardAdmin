@@ -477,7 +477,7 @@ export function TripPassengersSection({
           </div>
         ) : (
           <>
-            <TableScroll label="Danh sách hành khách">
+            <TableScroll label="Danh sách hành khách" bounded>
               <table className="pn-table w-full border-collapse text-left text-sm md:min-w-[760px]">
                 <thead className="max-md:hidden">
                   <tr>

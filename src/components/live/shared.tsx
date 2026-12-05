@@ -165,13 +165,18 @@ export function StatusBadge({
 export function TableScroll({
   children,
   label,
+  bounded = false,
 }: {
   children: ReactNode;
   label: string;
+  /** Giới hạn chiều cao: thanh cuộn ngang luôn nằm trong tầm nhìn và tiêu đề cột dính khi cuộn dọc. */
+  bounded?: boolean;
 }) {
   return (
     <div
-      className="pn-table-scroll"
+      className={
+        bounded ? "pn-table-scroll pn-table-scroll-bounded" : "pn-table-scroll"
+      }
       role="region"
       aria-label={label}
       tabIndex={0}
