@@ -435,6 +435,16 @@ fieldset:disabled button {
     overflow-x: auto;
     container-type: inline-size;
   }
+  /* Bảng hành khách: khung có chiều cao tối đa, cuộn dọc bên trong; thanh cuộn ngang nằm ngay dưới khung. */
+  .pn-table-scroll-bounded {
+    max-height: min(70vh, 40rem);
+    overflow-y: auto;
+  }
+  .pn-table-scroll-bounded thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
   .pn-table-scroll:focus-visible {
     outline-offset: -2px;
   }
